@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performans Görevi Oluşturucu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Renk Paleti: Proje / Mühendislik Odaklı */
+            --primary: #2980b9;   /* Mühendis Mavisi */
+            --secondary: #34495e; /* Koyu Gri */
+            --accent: #e67e22;    /* Turuncu - Vurgu */
+            --bg: #ecf0f1;        /* Açık Gri */
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        /* HEADER */
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { font-family: 'Fredoka', sans-serif; color: var(--primary); font-size: 2.2rem; margin: 0; text-shadow: 1px 1px 0px #fff; }
+        p.subtitle { color: #7f8c8d; font-size: 1.1rem; margin-top: 5px; }
+
+        /* GİRDİ PANELI */
+        .input-card {
+            background: var(--card-bg); padding: 25px; border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-bottom: 30px;
+            border-top: 5px solid var(--accent);
+        }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .form-group label { display: block; font-weight: 800; margin-bottom: 5px; color: var(--secondary); font-size: 0.9rem; text-transform: uppercase; }
+        .form-select {
+            width: 100%; padding: 10px; border: 2px solid #bdc3c7;
+            border-radius: 8px; font-size: 1rem; background: #fff; color: var(--text); transition: 0.3s;
+        }
+
+        .gen-btn {
+            width: 100%; background: var(--primary); color: white; border: none;
+            padding: 15px; font-size: 1.2rem; font-family: 'Fredoka', sans-serif; font-weight: 600;
+            border-radius: 10px; cursor: pointer; margin-top: 20px; box-shadow: 0 4px 0 #1a5276; transition: 0.1s;
+        }
+        .gen-btn:active { transform: translateY(4px); box-shadow: none; }
+
+        /* --- ÖNİZLEME ALANI (BASKI ALINACAK KISIM) --- */
+        #preview-area { display: none; margin-top: 30px; }
+        
+        /* A4 KAĞIT GÖRÜNÜMÜ */
+        .project-paper {
+            background: white; width: 100%; padding: 40px; box-sizing: border-box;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1); margin-bottom: 20px;
+            font-size: 11pt; line-height: 1.6; color: #333; position: relative;
+        }
+        /* Kağıt üstü süsleme */
+        .project-paper::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 10px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        /* Başlıklar */
+        .proj-header { text-align: center; border-bottom: 2px solid #eee; padding-bottom: 20px; margin-bottom: 20px; }
+        .proj-title { font-family: 'Fredoka', sans-serif; font-size: 22px; color: var(--primary); margin: 10px 0; text-transform: uppercase; }
+        .proj-meta { display: flex; justify-content: center; gap: 15px; font-size: 12px; color: #7f8c8d; font-weight: bold; }
+        .meta-pill { background: #f0f3f4; padding: 4px 10px; border-radius: 12px; border: 1px solid #dcdcdc; }
+
+        /* Bölümler */
+        .proj-section { margin-bottom: 25px; page-break-inside: auto; }
+        .sec-head {
+            font-size: 14px; font-weight: 800; color: var(--secondary); text-transform: uppercase;
+            border-left: 4px solid var(--accent); padding-left: 10px; margin-bottom: 10px;
+            page-break-after: avoid; /* Başlık metinden kopmasın */
+        }
+
+        /* Amaç Kutusu */
+        .goal-box { background: #eaf2f8; padding: 15px; border-radius: 8px; font-style: italic; color: #2c3e50; border: 1px solid #d6eaf8; }
+
+        /* Görev Listesi (Numaralı) */
+        .task-list { padding-left: 20px; margin: 0; }
+        .task-list li { margin-bottom: 8px; }
+
+        /* Ürün & Bağlantı Grid */
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; page-break-inside: avoid; }
+        .info-box { border: 1px dashed #bdc3c7; padding: 15px; border-radius: 8px; }
+        .info-label { display: block; font-weight: 800; font-size: 12px; color: var(--accent); margin-bottom: 5px; }
+
+        /* Kontrol Listeleri (Checkbox Görünümlü) */
+        .check-list { list-style: none; padding: 0; }
+        .check-item { 
+            display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; 
+            font-size: 14px; page-break-inside: avoid;
+        }
+        .check-box { 
+            min-width: 18px; height: 18px; border: 2px solid #bdc3c7; border-radius: 4px; 
+            margin-top: 3px; display: inline-block;
+        }
+
+        /* Öz Değerlendirme */
+        .self-eval-box { background: #fdf2e9; padding: 15px; border-radius: 8px; border: 1px solid #fae5d3; }
+
+        /* BUTONLAR */
+        .action-area { display: flex; gap: 15px; margin-bottom: 50px; }
+        .btn-action {
+            flex: 1; border: none; padding: 15px; font-weight: 700; border-radius: 10px; 
+            cursor: pointer; color: white; font-size: 1.1rem; transition: 0.2s;
+        }
+
+        .btn-action:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .container { max-width: 100%; }
+            .input-card, .gen-btn, .action-area, header { display: none !important; }
+            #preview-area { display: block !important; }
+            .project-paper { box-shadow: none; padding: 0; width: 100%; border:none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>📐 Performans Ödevi Oluşturucu</h1>
+        <p class="subtitle">Öğrenciye özel, yapılandırılmış proje dosyası.</p>
+    </header>
+
+    <div class="input-card">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>🎓 Sınıf</label>
+                <select id="grade" class="form-select">
+                    <option value="5">5. Sınıf</option>
+                    <option value="6">6. Sınıf</option>
+                    <option value="7">7. Sınıf</option>
+                    <option value="8">8. Sınıf</option>
+                    <option value="9">9. Sınıf</option>
+                    <option value="10">10. Sınıf</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>📚 Ders</label>
+                <select id="lesson" class="form-select">
+                    <option value="Matematik">Matematik</option>
+                    <option value="Fen Bilimleri">Fen Bilimleri</option>
+                    <option value="Türkçe">Türkçe</option>
+                    <option value="Sosyal Bilgiler">Sosyal Bilgiler</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>💡 Tema</label>
+                <select id="theme" class="form-select">
+                    <option>Otomatik Seçilir</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-group" style="margin-top:20px;">
+            <label>🎯 Öğrenim Çıktısı</label>
+            <select id="outcome" class="form-select">
+                 <option>Otomatik Seçilir</option>
+            </select>
+        </div>
+
+        <button class="gen-btn" onclick="generateProject()">🛠️ Proje Dosyasını Oluştur</button>
+    </div>
+
+    <div id="preview-area">
+        
+        <div id="export-content" class="project-paper">
+            
+            <div class="proj-header">
+                <div style="font-size:40px; margin-bottom:10px;">☀️</div>
+                <h2 class="proj-title" id="out-title">PROJE BAŞLIĞI</h2>
+                <div class="proj-meta">
+                    <span class="meta-pill" id="meta-lesson">Ders</span>
+                    <span class="meta-pill" id="meta-grade">Sınıf</span>
+                    <span class="meta-pill" id="meta-theme">Tema</span>
+                </div>
+            </div>
+
+            <div class="proj-section">
+                <div class="sec-head">🎯 PROJENİN AMACI</div>
+                <div class="goal-box" id="out-goal">...</div>
+            </div>
+
+            <div class="proj-section">
+                <div class="sec-head">📋 SİZDEN BEKLENEN GÖREVLER (ADIM ADIM)</div>
+                <ol class="task-list" id="out-tasks">
+                    </ol>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-box">
+                    <span class="info-label">📦 TESLİM EDİLECEK ÜRÜN</span>
+                    <div id="out-product">...</div>
+                </div>
+                <div class="info-box" style="background:#fffcf5; border-color:#f39c12;">
+                    <span class="info-label">🌍 GÜNLÜK HAYAT BAĞLANTISI</span>
+                    <div id="out-connection" style="font-size:13px;">...</div>
+                </div>
+            </div>
+
+            <div class="proj-section">
+                <div class="sec-head">💡 SÜREÇ İPUÇLARI</div>
+                <ul class="check-list" id="out-tips"></ul>
+            </div>
+
+            <div class="proj-section">
+                <div class="sec-head">👀 DEĞERLENDİRME KRİTERLERİ (ÖĞRETMEN GÖZÜYLE)</div>
+                <ul class="check-list" id="out-criteria"></ul>
+            </div>
+
+            <div class="proj-section" style="margin-bottom:0;">
+                <div class="sec-head">⭐ ÖZ DEĞERLENDİRME</div>
+                <div class="self-eval-box">
+                    <p style="margin-top:0; font-size:12px; color:#aaa; margin-bottom:10px;">Projeyi tamamladıktan sonra işaretleyiniz:</p>
+                    <ul class="check-list" id="out-self"></ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- GİRİŞ VERİSİ (JSON) ---
+    // Burası dinamik olarak değişebilir, anahtar yapısı sabittir.
+    const RAW_DATA = {
+  "meta": {
+    "tool": "TYMM_Performans_Odevi_Uret",
+    "student_grade_level": "10",
+    "course_name": "Matematik",
+    "theme_name": "GEOMETRİK ŞEKİLLER",
+    "learning_outcomes": "MAT.10.4.1. Dik üçgende trigonometrik oranlara (sinüs, kosinüs, tanjant, kotanjant) ve trigonometrik özdeşliklere ilişkin çıkarım yapabilme, MAT.10.4.2. Üçgenin yardımcı elemanlarının özellikleri ile ilgili çıkarım yapabilme"
+  },
+  "performans_odevi": {
+    "odev_basligi": "Bir Üçgenden Model Kur: Trigonometri ve Yardımcı Elemanlar",
+    "amac": "Dik üçgende trigonometrik oranları ve temel trigonometrik özdeşlikleri, aynı üçgen üzerinde yardımcı elemanları kullanarak ilişkilendirebilmek ve bu ilişkilerden çıkarım yapabildiğini göstermek.",
+    "ogrenci_gorevi": "1) A4 kâğıdına büyükçe bir dik üçgen çiz ve köşelerini A, B, C diye adlandır. (Örn: C açısı 90° olsun.)\n2) Üçgeninin kenarlarını ölçerek (cetvelle) uzunluklarını cm cinsinden yaz. Hipotenüsü ve dik kenarları açıkça belirt.\n3) Üçgen üzerinde iki dar açıdan birini seç (ör. ∠A). Bu açı için sin, cos, tan ve cot oranlarını “kenar uzunluklarıyla” hesapla ve tabloya yaz: sinA, cosA, tanA, cotA.\n4) Hesapladığın değerlerle aşağıdaki özdeşlikleri kontrol et (yaklaşık eşitlik kabul edilir):\n   - sin²A + cos²A ≈ 1\n   - tanA ≈ sinA / cosA\n   - cotA ≈ cosA / sinA\n   Her birinin yanına, farkın neden tam 0 çıkmayabileceğine dair kısa bir not ekle (ölçüm/yuvarlama vb.).\n5) Aynı üçgende yardımcı elemanları çiz:\n   a) Hipotenüse indirilen yükseklik (C’den hipotenüse dikme)\n   b) Bir iç açıortay (ör. ∠A’nın açıortayı)\n   c) Bir kenarortay (ör. A’dan BC’nin orta noktasına)\n   d) Üçgenin çevrel çemberini çizmek için en az iki kenarın orta dikmesini çiz ve kesişimi merkez kabul ederek çemberi oluştur.\n6) Her yardımcı eleman için gözlem-çıkarım yaz:\n   - Yüksekliğin hipotenüsü hangi iki parçaya böldüğünü ölç ve bu parçalarla ilgili bir ilişki fark edip etmediğini yaz.\n   - Açıortayın karşı kenarı hangi oranlarda böldüğünü ölçerek kontrol et (yaklaşık). “AB/AC oranı ile bölünen parçaların oranı” arasında ilişki kur.\n   - Kenarortayın ulaştığı noktanın gerçekten orta nokta olduğunu ölçerek göster.\n   - Orta dikmelerin kesişim noktasından köşelere olan uzaklıkların eşitliğini ölçerek doğrula.\n7) Son ürününde iki bölüm olsun:\n   - Bölüm 1: Trigonometrik oranlar + özdeşlik kontrolleri (tablo ve kısa yorumlar)\n   - Bölüm 2: Yardımcı eleman çizimleri + ölçüm sonuçların + yaptığın çıkarımlar\n8) Çalışmanı tek sayfalık “özet sonuçlar” ile bitir: En önemli 3 çıkarımını madde madde yaz ve günlük hayatta nerede işe yarayabileceğini belirt.\n9) İstersen dijital olarak (GeoGebra vb.) aynı üçgeni kurup 3. ve 6. adımlardaki sonuçları ekran görüntüsüyle destekle (zorunlu değil).",
+    "urun_turu": "Ölçüm ve çıkarım içeren çalışma kâğıdı/rapor (1-3 sayfa) + çizimli geometrik model (A4 üzerinde) (isteğe bağlı dijital destek)",
+    "gunluk_hayat_baglantisi": "Trigonometri; yükseklik-uzaklık bulma, eğim hesaplama, çatı/merdiven açısı gibi durumlarda kullanılır. Yardımcı elemanlar ise tasarım, mühendislik çizimleri ve konum belirleme (merkez bulma, simetri, denge noktası) gibi alanlarda işe yarar.",
+    "surec_ipuclari": [
+      "Ölçümleri mümkün olduğunca büyük bir üçgende yap; küçük çizimler ölçüm hatasını artırır. Hesaplarda aynı birimi kullan ve ara sonuçları yuvarlamadan önce not al.",
+      "Özdeşlikleri kontrol ederken “≈” kullanman normaldir. Sonuçlar tam çıkmazsa önce ölçüm/yuvarlama hatasını, sonra çizimdeki diklik ve açı doğruluğunu kontrol et."
+    ],
+    "ogretmen_gozlem_odagi": [
+      "Öğrencinin trigonometrik oranları doğru kenarlarla ilişkilendirip hesaplayabilmesi ve özdeşlikleri ölçüm sonuçlarıyla yorumlayabilmesi.",
+      "Öğrencinin yardımcı elemanları doğru çizmesi (yükseklik, açıortay, kenarortay, orta dikme) ve ölçümden hareketle gerekçeli çıkarım yazabilmesi (ilişki kurma, doğrulama, akıl yürütme)."
+    ],
+    "ogrenci_oz_degerlendirme": [
+      "Bu ödevde trigonometrik oranları bir üçgenin kenarlarıyla ilişkilendirip özdeşlikleri kontrol edebildiğimi düşünüyorum.",
+      "Bu çalışmada zorlandığım noktaları (ölçüm, çizim, hesap) fark ettim; en iyi başardığım kısmı ve bir sonraki sefer neyi daha iyi yapacağımı yazabilirim."
+    ]
+  }
+};
+
+    function generateProject() {
+        const meta = RAW_DATA.meta;
+        const p = RAW_DATA.performans_odevi;
+
+        // Meta Doldurma
+        document.getElementById('meta-grade').innerText = meta.student_grade_level + ". Sınıf";
+        document.getElementById('meta-lesson').innerText = meta.course_name;
+        document.getElementById('meta-theme').innerText = meta.theme_name;
+
+        // İçerik Doldurma
+        document.getElementById('out-title').innerText = p.odev_basligi;
+        document.getElementById('out-goal').innerText = p.amac;
+        document.getElementById('out-product').innerText = p.urun_turu;
+        document.getElementById('out-connection').innerText = p.gunluk_hayat_baglantisi;
+
+        // --- GÖREV LİSTESİ PARSE ETME ---
+        // Gelen veri: "1. aaaa \n2. bbbb" formatında.
+        // Yeni satır karakterinden (\n) bölüyoruz.
+        const tasks = p.ogrenci_gorevi.split(/\n/).filter(t => t.trim().length > 0);
+        
+        document.getElementById('out-tasks').innerHTML = tasks.map(t => {
+            // Başındaki numaraları (1., 2. gibi) temizleyebiliriz çünkü <ol> kendisi numara verir
+            const cleanText = t.replace(/^\d+\.\s*/, ''); 
+            return `<li>${cleanText}</li>`;
+        }).join('');
+
+        // --- LİSTELERİ OLUŞTURMA (Helper Function) ---
+        const createCheckList = (items) => items.map(i => `
+            <li class="check-item">
+                <span class="check-box"></span>
+                <span>${i}</span>
+            </li>
+        `).join('');
+
+        document.getElementById('out-tips').innerHTML = createCheckList(p.surec_ipuclari);
+        document.getElementById('out-criteria').innerHTML = createCheckList(p.ogretmen_gozlem_odagi);
+        document.getElementById('out-self').innerHTML = createCheckList(p.ogrenci_oz_degerlendirme);
+
+        // Inputları JSON verisiyle senkronize et (Görsel tutarlılık için)
+        // Not: Gerçek app'te inputlar JSON'u oluşturur, burada tam tersini simüle ediyoruz.
+        const themeSelect = document.getElementById('theme');
+        themeSelect.innerHTML = `<option>${meta.theme_name}</option>`;
+        const outcomeSelect = document.getElementById('outcome');
+        outcomeSelect.innerHTML = `<option>${meta.learning_outcomes.substring(0, 50)}...</option>`;
+
+        // Göster
+        const preview = document.getElementById('preview-area');
+        preview.style.display = 'block';
+        preview.scrollIntoView({ behavior: 'smooth' });
+    }
+
+
+</script>
+
+</body>
+</html>
